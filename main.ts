@@ -42,6 +42,14 @@ interface Moment {
 }
 
 function bidFor(m: Moment): string {
+  // A malformed moment (a missing or non-numeric field) can never produce
+  // a valid bid: pass instead of answering "NaN", which the checker
+  // rejects and fails the whole test.
+  if (
+    ![m.order, m.size, m.ceiling, m.capacity, m.seat].every(Number.isFinite)
+  ) {
+    return "pass";
+  }
   const cost = COST_PER_UNIT * m.size;
   // No valid bid exists: pass.
   if (m.size > m.capacity) return "pass";
